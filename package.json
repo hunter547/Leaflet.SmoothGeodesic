@@ -2,7 +2,7 @@
 	"name": "leaflet.smoothgeodesic",
 	"description": "Smooth geodesic curves for Leaflet.",
 	"author": "Hunter Evanoff",
-	"version": "1.0.0",
+	"version": "1.1.0",
 	"license": "MIT",
 	"main": "dist/leaflet.smoothgeodesic.js",
 	"browser": "dist/leaflet.smoothgeodesic.umd.min.js",

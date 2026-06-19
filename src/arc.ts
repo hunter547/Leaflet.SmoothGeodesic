@@ -129,6 +129,35 @@ export default class GreatCircle {
 		const lon = R2D * Math.atan2(y, x);
 		return [lat, lon];
 	}
+	// Generate points along the great circle as a single continuous polyline.
+	// Unlike Arc(), this never splits the path at the antimeridian; instead it
+	// "unwraps" longitudes so consecutive points never jump more than 180°,
+	// letting the curve be drawn as one piece that extends into adjacent world
+	// copies. This is what lets a single smooth geodesic cross the ±180° line
+	// (e.g. trans-Pacific routes) and still finish at its destination.
+	ContinuousArc(points: number): Coordinates[] {
+		const coords: Coordinates[] = [];
+		const npoints = Math.round(points);
+		if (!npoints || npoints <= 2) {
+			coords.push([this.start.lat, this.start.lon]);
+			coords.push([this.end.lat, this.end.lon]);
+		} else {
+			const delta = 1.0 / (npoints - 1);
+			for (let i = 0; i < npoints; ++i) {
+				coords.push(this.interpolate(delta * i) as Coordinates);
+			}
+		}
+		for (let i = 1; i < coords.length; ++i) {
+			while (coords[i][1] - coords[i - 1][1] > 180) {
+				coords[i][1] -= 360;
+			}
+			while (coords[i][1] - coords[i - 1][1] < -180) {
+				coords[i][1] += 360;
+			}
+		}
+		return coords;
+	}
+
 	// Generate points along the great circle
 	Arc(points: number, options?: Options) {
 		const firstPass = [];

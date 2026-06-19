@@ -38,8 +38,11 @@ L.SmoothGeodesic = L.Path.extend({
 				? [destination.lat, destination.lng]
 				: destination
 		);
-		const { geometries } = generator.Arc(midpointCalculations);
-		return geometries[0].coords;
+		// Draw the whole curve as one continuous path. The previous approach used
+		// generator.Arc(), which splits at the antimeridian and only returned the
+		// first segment — so any route crossing ±180° (e.g. trans-Pacific) stopped
+		// at the dateline instead of finishing at its destination.
+		return generator.ContinuousArc(midpointCalculations);
 	},
 
 	_catmullRom2bezier: function (): SmoothGeodesicPathData {

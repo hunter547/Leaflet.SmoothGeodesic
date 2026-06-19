@@ -185,11 +185,40 @@ L.smoothGeodesic(new L.LatLng(24, -76), new L.LatLng(31, 36), 100, {
 }).addTo(map);
 ```
 
+### Crossing the antimeridian
+
+Some shortest paths cross the antimeridian (the ±180° meridian) — for example a
+trans-Pacific route from North America to Asia or Oceania. These are drawn the
+exact same way as any other path; no extra options are required:
+
+```javascript
+L.smoothGeodesic(
+	[38.8339, -104.8214], // <- Colorado Springs, USA
+	[35.6762, 139.6503], // <- Tokyo, Japan (path crosses the Pacific antimeridian)
+	65,
+	{
+		weight: 4,
+		color: "orange",
+		animate: 3000,
+	}
+).addTo(map);
+```
+
+The curve is rendered as one continuous line that carries on past ±180° into the
+adjacent world copy rather than stopping at the dateline, so it always finishes
+at the destination. Because the endpoint may land outside the [-180, 180] range
+(Tokyo above resolves to roughly -220° longitude), place any marker you add at
+the destination on the same world copy as the curve — i.e. shift its longitude
+by ±360° to match where the path ends.
+
+<p align="right">(<a href="#top">back to top</a>)</p>
+
 <!-- ROADMAP -->
 
 ## Roadmap
 
 - [x] Add Changelog.
+- [x] Render antimeridian-crossing paths as one continuous curve to the destination.
 - [ ] Add CDN delivery of the src code for vanilla javascript support.
 - [ ] Add methods to allow setting of new source and destination coordinates on an existing path.
 - [ ] Extend off the Leaflet Path class instead of extending using the extend method (better typing / more readable)
